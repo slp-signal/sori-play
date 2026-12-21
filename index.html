@@ -1200,7 +1200,7 @@ const cheer=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,'tri
 const boo=()=>tone(330,.18,'triangle');
 const VOX=[['f1','여자 선생님'],['f2','여자 선생님2'],['m1','남자 선생님']];
 let vq=[];function stopVox(){vq.forEach(a=>{try{a.pause()}catch(e){}});vq=[]}
-function sayX(t){let v=(S.vox&&S.vox!=='tts')?S.vox:'f1';if(v!=='f1'&&![...t].every(c=>AVO.has(c)))v='f1';if(![...t].every(c=>AVS.has(c))){say(t);return}
+function sayX(t){let v=(S.vox&&S.vox!=='tts')?S.vox:'f1';if(v==='f2'&&![...t].every(c=>AVO.has(c)))v='f1';if(![...t].every(c=>AVS.has(c))){say(t);return}
   stopVox();try{speechSynthesis.cancel()}catch(e){}if(AVX.has(t)){const a=new Audio(`audio/x/${v}/${t}.mp3`);vq=[a];a.onerror=()=>{};a.play().catch(()=>{});return}
   const L=[...t].map(c=>{const a=new Audio(`audio/v/${v}/${c}.mp3`);a.preload='auto';return a});vq=L;
   L.forEach((a,i)=>{if(i<L.length-1)a.onended=()=>{if(vq===L)setTimeout(()=>{if(vq===L)L[i+1].play().catch(()=>{})},40)}});

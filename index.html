@@ -2080,7 +2080,7 @@ function xTarget(){if(!PO.xs||!PO.xs.size)return null;const ids=[...PO.xs];const
 function renderPosi(){
   const G=grp(PO.g),L=LVS[curLv],nm=PO.ph.length?PO.ph.join('·'):'ㅇ';
   $('poCrumb').textContent=`${L.lv} 연습 / ${nm} / 위치`;$('poTitle').textContent=`${nm} 소리는 어디에 있나요?`;
-  if(L.k==='x'){PO.xs=PO.xs||new Set();const XC=xCombos();
+  if(L.k==='x'){const XC=xCombos();if(!PO.xs)PO.xs=new Set(XC.map(c=>c[0]));
     $('poGrid').innerHTML=XC.map(([id,pos,syl,lab])=>{const A=xItems(id),ex=A[Math.floor(A.length/2)];const hit=ex?hitIdx(ex.t,{g:PO.g,ph:PO.ph,pos:[pos]}):new Set();
       return `<button class="poc" data-x="${id}" aria-pressed="${PO.xs.has(id)}" style="--c:${PC[pos]}"><span class="row">${ex?`<span class="syl">${[...ex.t].map((c,i)=>`<i class="${hit.has(i)?'hit':''}">${esc(c)}</i>`).join('')}</span>`:''}</span><b>${lab}</b><span class="ex">${A.slice(0,4).map(x=>esc(x.t)).join(' · ')}</span><small>무의미 ${A.length}개</small></button>`}).join('')||'<p class="empty">이 소리로 연습할 자료가 없어요.</p>';
     $('poSylW').hidden=true;

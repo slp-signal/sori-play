@@ -780,7 +780,7 @@ footer::before{display:none}
     <button class="btn" id="copyDay">글로 복사</button>
     <button class="btn" id="clearDay">이 날 기록 지우기</button>
   </div>
-  <p id="shMsg">게임을 마치면 정오반응이 날짜별로 이 기록지에 쌓여요. 기록은 이 기기에만 저장돼요.</p>
+  <p id="shMsg">활동을 마치면 정오반응이 날짜별로 기록지에 저장됩니다. 기록은 이 기기에만 저장됩니다.</p>
   <div class="paperwrap"><article class="paper" id="paper"></article></div>
 </div>
 <div class="modal" id="imgv" role="dialog" aria-label="기록지 이미지">
@@ -1695,8 +1695,8 @@ function hwPaper(SS){const ko=kf&&kf!=='all'?KIDS.find(k=>k.id===kf):null,m=META
   const name=m.name||(ko?ko.name:(kf&&kf!=='all'&&SS[0]?SS[0].kn:''));
   const tg=[...new Set(SS.map(x=>`${x.ph} ${x.pos}`.trim()))].join(', ')||'-';
   let h=`<div class="hwp"><div class="pbrand"><span><span style="color:#ff6b5e">●</span><span style="color:#f2b632">●</span><span style="color:#3ccf7a">●</span> 신호등 소리 놀이터</span><span>@slp_signal</span></div>
-  <h1>오늘의 말소리 숙제 🏠</h1><div class="hwi"><span>이름 <i>${esc(name)}</i></span><span>날짜 <i>${kday(day)}</i></span><span>목표음 <i>${esc(tg)}</i></span></div>
-  <div class="how">📢 하루에 한 번씩 또박또박 소리 내어 말하고, 말할 때마다 ○ 하나에 색칠해요. <b style="color:#e5483b">빨간 글자</b>가 연습하는 소리예요. ⭐ 표시는 오늘 조금 어려웠던 말이에요.</div>`;
+  <h1>오늘의 말놀이 숙제 🏠</h1><div class="hwi"><span>이름 <i>${esc(name)}</i></span><span>날짜 <i>${kday(day)}</i></span><span>목표음 <i>${esc(tg)}</i></span></div>
+  <div class="how">📢 하루에 한 번씩 또박또박 소리 내어 연습해요. 그리고 ○에 하나씩 색칠하세요.<br><b style="color:#e5483b">빨간 글자</b>가 연습하는 소리예요. ⭐ 표시는 오늘 조금 어려웠던 말이에요.</div>`;
   const seen=new Set(),need=it=>{const a=[...it.seq].filter(c=>c!=='-');return !a.length||a[0]!=='O'};
   const byLv={};SS.forEach(x=>{if(x.lv==='이야기')return;(byLv[x.lv]=byLv[x.lv]||[]);x.items.forEach(it=>{if(seen.has(x.lv+it.t))return;seen.add(x.lv+it.t);byLv[x.lv].push({it,R:hwR(x)})})});
   const COL={'무의미':'#b98cf0','낱말':'#ff8fa3','단어':'#ff8fa3','구':'#ffd166','문장':'#3ccf7a'};

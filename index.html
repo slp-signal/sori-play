@@ -659,7 +659,7 @@ footer::before{display:none}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .kpi{border:2px solid #eadfbf;border-radius:16px;padding:10px 12px;background:#fff}
 .kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{font-size:14px;color:#6b5d42}
-.sess{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.pgsess{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .sc{border:2.5px solid;border-radius:14px;padding:7px 6px;text-align:center;font-size:13px;line-height:1.35}
 .sc b{display:block;font-size:24px}
 .sc.g{border-color:#3ccf7a;background:#effbf3}.sc.g b{color:#1f9d55}
@@ -1697,7 +1697,7 @@ function renderProg(){
   if(!PG.lv&&lvs.length>1)h+=tb('수준별',grpBy(x=>x.lv).sort((a,b)=>['무의미','낱말','구','문장','이야기'].indexOf(a.k)-['무의미','낱말','구','문장','이야기'].indexOf(b.k)));
   if(!PG.ph&&phs.length>1)h+=tb('음소별',grpBy(x=>x.ph));
   // 회기별
-  h+=`<div class="pbox"><h3>회기별 기록<small>최근 회기가 앞에 와요</small></h3><div class="sess">${rows.slice().reverse().map(x=>{const c=calc(x.items);return `<div class="sc ${cls(c.p)}"><b>${c.p}%</b>${md(x.d)} · ${esc(x.lv)}<br>${esc(x.ph)}<br>O ${c.o} / X ${c.n-c.o-c.c}${c.c?` / △ ${c.c}`:''}</div>`}).join('')}</div></div>`;
+  h+=`<div class="pbox"><h3>회기별 기록<small>최근 회기가 앞에 와요</small></h3><div class="pgsess">${rows.slice().reverse().map(x=>{const c=calc(x.items);return `<div class="sc ${cls(c.p)}"><b>${c.p}%</b>${md(x.d)} · ${esc(x.lv)}<br>${esc(x.ph)}<br>O ${c.o} / X ${c.n-c.o-c.c}${c.c?` / △ ${c.c}`:''}</div>`}).join('')}</div></div>`;
   $('pgBody').innerHTML=h;
 }
 $('tProg').onclick=openProg;$('toProg').onclick=openProg;$('progBack').onclick=goHome;

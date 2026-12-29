@@ -675,6 +675,29 @@ footer::before{display:none}
 .tools select{font:16px "Gowun Dodum",sans-serif;padding:8px 10px;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
 #shMsg{text-align:center;font-size:15px;min-height:1.4em;margin:4px 16px}
 .paperwrap{overflow-x:auto;padding:8px 16px 30px}
+
+.hwp h1{font:400 26px Jua,sans-serif;margin:2px 0 6px}
+.hwp .hwi{display:flex;gap:18px;flex-wrap:wrap;border:1.5px solid #222;border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-size:14px}
+.hwp .hwi span{min-width:150px}.hwp .hwi i{font-style:normal;border-bottom:1px dashed #999;display:inline-block;min-width:90px}
+.hwp .how{background:#fff7d6;border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 10px}
+.hwp h3{font:400 19px Jua,sans-serif;margin:14px 0 6px;border-left:6px solid var(--s,#3ccf7a);padding-left:8px}
+.hwg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hwg.tx{grid-template-columns:repeat(4,1fr)}
+.hwc{border:1.5px solid #bbb;border-radius:12px;padding:8px 6px 6px;text-align:center;break-inside:avoid;position:relative}
+.hwc.need{border:2.5px solid #ff6b5e}.hwc.need:after{content:'⭐';position:absolute;right:6px;top:4px;font-size:14px}
+.hwc .im{height:86px;display:flex;align-items:center;justify-content:center;font-size:54px}.hwc .im img{max-height:86px;max-width:100%}
+.hwc .w{font:400 21px Jua,sans-serif;margin:4px 0 2px;color:#222}.hwc .w b{color:#e5483b;font-weight:400}
+.hwc.big .w{font-size:28px;margin:8px 0}
+.dots{letter-spacing:3px;color:#999;font-size:17px}
+.hwr{display:flex;align-items:center;gap:10px;border:1.5px solid #bbb;border-radius:12px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.hwr.need{border:2.5px solid #ff6b5e}.hwr .im{width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:36px;flex:none}.hwr .im img{max-width:56px;max-height:56px}
+.hwr .w{flex:1;font:400 19px Jua,sans-serif}.hwr .w b{color:#e5483b;font-weight:400}
+.hws{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hwcut{border:1.5px solid #bbb;border-radius:12px;overflow:hidden;break-inside:avoid}
+.hwcut .ci{aspect-ratio:4/3;background:#f4f1e6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative}
+.hwcut .ci i{position:absolute;left:6px;top:6px;background:#222;color:#fff;border-radius:50%;width:24px;height:24px;font:13px/24px sans-serif;text-align:center;font-style:normal}
+.hwcut p{margin:0;padding:5px 8px;font:400 15px Jua,sans-serif;line-height:1.45}.hwcut p b{color:#e5483b;font-weight:400}
+@media print{.hwg{grid-template-columns:repeat(4,1fr)}.hwc .im{height:74px}.hwc .im img{max-height:74px}}
 .paper{width:min(794px,100%);min-width:600px;margin:auto;background:#fff;color:#222;padding:38px 42px;border:1px solid #ccc;box-shadow:0 6px 0 var(--line);font:13px/1.5 "Gowun Dodum",sans-serif;user-select:text;-webkit-user-select:text}
 .pbrand{display:flex;justify-content:space-between;align-items:center;font:13px Jua,sans-serif;color:#555}
 .pbrand .light i{width:10px;height:10px}
@@ -743,6 +766,7 @@ footer::before{display:none}
   <div class="tools">
     <select id="kidSel" aria-label="아동"></select>
     <select id="daySel" aria-label="날짜"></select>
+    <button class="btn" id="hwBtn">📝 숙제지</button>
     <button class="btn" id="toProg">📈 진전도</button>
     <button class="btn" id="printBtn">🖨️ 인쇄</button>
     <button class="btn" id="pdfBtn">PDF로 저장</button>
@@ -1625,6 +1649,7 @@ function openSheet(){
   clearArm=false;$('clearDay').textContent='이 날 기록 지우기';renderPaper();
 }
 function renderPaper(){
+  if(HWV){const SS0=LOG.filter(x=>x.d===day&&inKid(x));$('paper').innerHTML=hwPaper(SS0);return}
   const SS=LOG.filter(x=>x.d===day&&inKid(x)),m=META[mkey()]||{},ko=kf&&kf!=='all'?KIDS.find(k=>k.id===kf):null;
   const tg=[...new Set(SS.map(x=>`${x.ph} ${x.pos}`))].join(', ')||'-';
   let h=`<div class="pbrand"><span><span style="color:#ff6b5e">●</span><span style="color:#f2b632">●</span><span style="color:#3ccf7a">●</span> 신호등 소리 놀이터</span><span>@slp_signal</span></div>
@@ -1646,6 +1671,37 @@ function renderPaper(){
   <p class="pfoot">아이의 언어성장에 초록불을 켜다 · 신호등 @slp_signal</p></div>`;
   $('paper').innerHTML=h;bindFill();
 }
+
+/* ---------- 숙제지 ---------- */
+let HWV=false;
+function hwR(x){const lab=(x.ph||'')+' '+(x.pos||'');const J=[...lab].filter(c=>c>='ㄱ'&&c<='ㅎ');
+  const G=GR.find(G=>G.ph.some(c=>J.includes(c)))||GR.find(G=>G.jong.some(c=>J.includes(c)))||GR.find(G=>G.name===x.ph)||GR[0];
+  let pos=[];if(/어두/.test(lab))pos.push('어두');if(/어중(?! 종성)/.test(lab))pos.push('어중');if(/어중 종성/.test(lab))pos.push('어중종성');if(/어말/.test(lab))pos.push('어말종성');
+  if(!pos.length)pos=gpos(G);const ph=J.filter(c=>G.ph.includes(c));return {g:G.id,ph:ph.length?ph:[...G.ph],pos}}
+function hwHL(t,R){let h;try{h=hitIdx(t,R)}catch(e){h=new Set()}return [...t].map((ch,i)=>h.has(i)?`<b>${esc(ch)}</b>`:esc(ch)).join('')}
+function hwPic(it){const id=picId(it.t);return id?`<img src="img/words/${id}.webp" alt="">`:esc(it.e||'')}
+function hwPaper(SS){const ko=kf&&kf!=='all'?KIDS.find(k=>k.id===kf):null,m=META[mkey()]||{};
+  const name=m.name||(ko?ko.name:(kf&&kf!=='all'&&SS[0]?SS[0].kn:''));
+  const tg=[...new Set(SS.map(x=>`${x.ph} ${x.pos}`.trim()))].join(', ')||'-';
+  let h=`<div class="hwp"><div class="pbrand"><span><span style="color:#ff6b5e">●</span><span style="color:#f2b632">●</span><span style="color:#3ccf7a">●</span> 신호등 소리 놀이터</span><span>@slp_signal</span></div>
+  <h1>오늘의 말소리 숙제 🏠</h1><div class="hwi"><span>이름 <i>${esc(name)}</i></span><span>날짜 <i>${kday(day)}</i></span><span>목표음 <i>${esc(tg)}</i></span></div>
+  <div class="how">📢 하루에 한 번씩 또박또박 소리 내어 말하고, 말할 때마다 ○ 하나에 색칠해요. <b style="color:#e5483b">빨간 글자</b>가 연습하는 소리예요. ⭐ 표시는 오늘 조금 어려웠던 말이에요.</div>`;
+  const seen=new Set(),need=it=>{const a=[...it.seq].filter(c=>c!=='-');return !a.length||a[0]!=='O'};
+  const byLv={};SS.forEach(x=>{if(x.lv==='이야기')return;(byLv[x.lv]=byLv[x.lv]||[]);x.items.forEach(it=>{if(seen.has(x.lv+it.t))return;seen.add(x.lv+it.t);byLv[x.lv].push({it,R:hwR(x)})})});
+  const COL={'무의미':'#b98cf0','낱말':'#ff8fa3','단어':'#ff8fa3','구':'#ffd166','문장':'#3ccf7a'};
+  ['무의미','낱말','단어','구','문장'].forEach(lv=>{const L=byLv[lv];if(!L||!L.length)return;
+    h+=`<h3 style="--s:${COL[lv]}">${lv==='단어'?'낱말':lv} (${L.length}개)</h3>`;
+    if(lv==='무의미')h+=`<div class="hwg tx">${L.map(({it,R})=>`<div class="hwc big${need(it)?' need':''}"><div class="w">${hwHL(it.t,R)}</div><div class="dots">○○○○○</div></div>`).join('')}</div>`;
+    else if(lv==='낱말'||lv==='단어')h+=`<div class="hwg">${L.map(({it,R})=>`<div class="hwc${need(it)?' need':''}"><div class="im">${hwPic(it)}</div><div class="w">${hwHL(it.t,R)}</div><div class="dots">○○○○○</div></div>`).join('')}</div>`;
+    else h+=L.map(({it,R})=>`<div class="hwr${need(it)?' need':''}"><div class="im">${hwPic(it)}</div><div class="w">${hwHL(it.t,R)}</div><div class="dots">○○○○○</div></div>`).join('')});
+  const STS=GR.flatMap(G=>G.t.map(s=>({s,G})));const done=new Set();
+  SS.filter(x=>x.lv==='이야기'&&x.story).forEach(x=>{if(done.has(x.story))return;done.add(x.story);const f=STS.find(o=>o.s.title===x.story);if(!f)return;const s=f.s,R=hwR(x);
+    const said=new Set(x.items.map(it=>it.t));const c6=s.c6||[],c4=s.c4||[];const cuts=(c4.length&&c4.every(c=>said.has(c.t))&&!c6.every(c=>said.has(c.t)))?c4:(c6.length?c6:c4);
+    h+=`<h3 style="--s:#ff8fa3">이야기 「${esc(s.title)}」</h3><p style="margin:0 0 6px;font-size:13px">그림을 보면서 문장을 소리 내어 읽고, 다 읽으면 ○ 하나에 색칠해요. ○○○○○</p><div class="hws">${cuts.map((c,k)=>{const im=IMG[c.sid]?` style="background-image:url(img/stories/${c.sid}_${c.pi+1}.jpg)"`:'';return `<div class="hwcut"><div class="ci"${im}><i>${k+1}</i>${im?'':esc(c.e)}</div><p>${hwHL(c.t,R)}</p></div>`}).join('')}</div>`});
+  if(!SS.length)h+=`<p style="text-align:center;color:#888;padding:30px 0">이 날 기록이 없어요.</p>`;
+  h+=`<div class="hwi" style="margin-top:14px"><span style="flex:1">보호자 확인 <i style="min-width:160px"></i></span><span style="flex:1">한 줄 메모 <i style="min-width:220px"></i></span></div><p class="pfoot">아이의 언어성장에 초록불을 켜다 · 신호등 @slp_signal</p></div>`;
+  return h}
+$('hwBtn').onclick=()=>{HWV=!HWV;$('hwBtn').textContent=HWV?'📋 기록지':'📝 숙제지';renderPaper()};
 function bindFill(){$('paper').querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{(META[mkey()]=META[mkey()]||{})[el.dataset.k]=el.value;saveLog()})}
 $('kidSel').onchange=()=>{kf=$('kidSel').value;day=null;openSheet()};
 $('daySel').onchange=()=>{day=$('daySel').value;clearArm=false;$('clearDay').textContent='이 날 기록 지우기';renderPaper()};

@@ -570,6 +570,7 @@ footer::before{display:none}
       <button class="trow" id="tPick"><img src="img/words/r232.webp" alt=""><span>아동 선택</span><i>›</i></button>
       <button class="trow" id="tSet"><img src="img/words/r086.webp" alt=""><span>선생님 설정</span><i>›</i></button>
       <button class="trow" id="tSheet"><img src="img/words/r068.webp" alt=""><span>오늘 기록지</span><i>›</i></button>
+      <button class="trow" id="tProg"><span style="font-size:34px;width:44px;text-align:center">📈</span><span>진전도</span><i>›</i></button>
     </div>
   </div>
   <div class="foot2">아이의 언어성장에 <b>초록불</b>을 켜다<br><a href="https://www.instagram.com/slp_signal/" target="_blank" rel="noopener">신호등 · @slp_signal</a></div>
@@ -642,6 +643,30 @@ footer::before{display:none}
 
 
 <style>
+
+#prog{display:none;padding-bottom:40px}#prog.on{display:block}
+.pg{max-width:980px;margin:0 auto;padding:0 16px}
+.pgf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0 12px}
+.pgf select{font:inherit;font-size:17px;padding:5px 10px;border:3px solid var(--line);border-radius:14px;background:#fffdf4}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{border:2.5px solid var(--line);background:#fffdf4;border-radius:999px;padding:3px 13px;font-size:16px;color:#3b2f1e}
+.chip.on{background:#ff8a3d;color:#fff}
+.pbox{background:#fffdf4;border:3px solid var(--line);border-radius:20px;box-shadow:0 4px 0 var(--line);padding:14px 16px;margin:14px 0}
+.pbox h3{margin:0 0 10px;font-size:21px;display:flex;justify-content:space-between;align-items:baseline}
+.pbox h3 small{font-size:14px;color:#8a7a5c;font-family:'Gowun Dodum',sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{border:2px solid #eadfbf;border-radius:16px;padding:10px 12px;background:#fff}
+.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{font-size:14px;color:#6b5d42}
+.sess{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.sc{border:2.5px solid;border-radius:14px;padding:7px 6px;text-align:center;font-size:13px;line-height:1.35}
+.sc b{display:block;font-size:24px}
+.sc.g{border-color:#3ccf7a;background:#effbf3}.sc.g b{color:#1f9d55}
+.sc.y{border-color:#f2b632;background:#fff8e3}.sc.y b{color:#c98a00}
+.sc.r{border-color:#ff6b5e;background:#fff0ee}.sc.r b{color:#e5483b}
+.ptab{width:100%;border-collapse:collapse;font-size:16px}.ptab th,.ptab td{border-bottom:1.5px solid #eadfbf;padding:6px 8px;text-align:center}.ptab th{color:#6b5d42;font-weight:normal}
+.bar{height:12px;border-radius:6px;background:#eee4c8;overflow:hidden}.bar i{display:block;height:100%;background:#3ccf7a}
+.pempty{text-align:center;color:#8a7a5c;padding:30px 0}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
 #sheet{display:none;padding-bottom:40px}
 #sheet.on{display:block}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;max-width:900px;margin:6px auto 4px;padding:0 16px}
@@ -700,6 +725,14 @@ footer::before{display:none}
   .pfoot{margin-top:10px}
 }
 </style>
+<div id="prog">
+  <div class="gbar"><button class="btn" id="progBack">← 처음으로</button><h2>진전도</h2></div>
+  <div class="pg">
+    <div class="pgf"><select id="pgKid" aria-label="아동"></select><select id="pgRange" aria-label="기간"><option value="0">전체 기간</option><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option></select><select id="pgLv" aria-label="수준"></select></div>
+    <div class="chips" id="pgPh"></div>
+    <div id="pgBody"></div>
+  </div>
+</div>
 <div id="sheet">
   <div class="gbar">
     <button class="btn" id="sheetBack">← 처음으로</button>
@@ -708,6 +741,7 @@ footer::before{display:none}
   <div class="tools">
     <select id="kidSel" aria-label="아동"></select>
     <select id="daySel" aria-label="날짜"></select>
+    <button class="btn" id="toProg">📈 진전도</button>
     <button class="btn" id="printBtn">🖨️ 인쇄</button>
     <button class="btn" id="pdfBtn">PDF로 저장</button>
     <button class="btn" id="imgBtn">이미지로 저장</button>
@@ -1608,6 +1642,60 @@ function renderPaper(){
 function bindFill(){$('paper').querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{(META[mkey()]=META[mkey()]||{})[el.dataset.k]=el.value;saveLog()})}
 $('kidSel').onchange=()=>{kf=$('kidSel').value;day=null;openSheet()};
 $('daySel').onchange=()=>{day=$('daySel').value;clearArm=false;$('clearDay').textContent='이 날 기록 지우기';renderPaper()};
+
+/* ---------- 진전도 ---------- */
+let PG={kid:null,range:30,lv:'',ph:''};
+function openProg(){
+  if(g)logSession();stop();g=null;$('res').classList.remove('on');$('kids').classList.remove('on');view('prog');
+  const names=new Map();KIDS.forEach(k=>names.set(k.id,k.name));LOG.forEach(x=>{if(x.kid&&!names.has(x.kid))names.set(x.kid,x.kn||'이름 없음')});
+  if(PG.kid===null)PG.kid=KID||'all';if(PG.kid!=='all'&&PG.kid!==''&&!names.has(PG.kid))PG.kid='all';
+  $('pgKid').innerHTML=`<option value="all">모든 아동</option>${[...names].map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join('')}${LOG.some(x=>!x.kid)?'<option value="">아동 선택 안 함</option>':''}`;
+  $('pgKid').value=PG.kid;$('pgRange').value=String(PG.range);renderProg();
+}
+function pgRows(){const t=new Date();t.setHours(0,0,0,0);const from=PG.range?ymd(new Date(t.getTime()-(PG.range-1)*864e5)):'';
+  return LOG.filter(x=>(PG.kid==='all'||(x.kid||'')===PG.kid)&&(!from||x.d>=from)&&x.items&&x.items.length)}
+function renderProg(){
+  let rows=pgRows();
+  const lvs=[...new Set(rows.map(x=>x.lv))];if(PG.lv&&!lvs.includes(PG.lv))PG.lv='';
+  $('pgLv').innerHTML=`<option value="">모든 수준</option>${['무의미','낱말','구','문장','이야기'].filter(l=>lvs.includes(l)).map(l=>`<option${l===PG.lv?' selected':''}>${l}</option>`).join('')}`;
+  if(PG.lv)rows=rows.filter(x=>x.lv===PG.lv);
+  const phs=[...new Set(rows.map(x=>x.ph))];if(PG.ph&&!phs.includes(PG.ph))PG.ph='';
+  $('pgPh').innerHTML=phs.length>1?[['','전체'],...phs.map(p=>[p,p])].map(([v,l])=>`<button class="chip${v===PG.ph?' on':''}" data-ph="${esc(v)}">${esc(l)}</button>`).join(''):'';
+  if(PG.ph)rows=rows.filter(x=>x.ph===PG.ph);
+  rows=rows.slice().sort((a,b)=>(a.d+a.tm).localeCompare(b.d+b.tm));
+  if(!rows.length){$('pgBody').innerHTML='<div class="pbox pempty">아직 이 조건의 기록이 없어요.<br>놀이를 마치면 기록이 자동으로 쌓여요.</div>';return}
+  const all=calc(rows.flatMap(x=>x.items)),days=[...new Set(rows.map(x=>x.d))];
+  const cls=p=>p>=80?'g':p>=50?'y':'r',md=d=>{const[,m,dd]=d.split('-');return `${+m}/${+dd}`};
+  let h=`<div class="pbox"><h3>전체 통계<small>${PG.range?'최근 '+PG.range+'일':'전체 기간'} · 회기 ${rows.length}회</small></h3><div class="kpis">
+   <div class="kpi"><b style="color:#2f6fdb">${rows.length}회</b><span>놀이 회기</span></div>
+   <div class="kpi"><b style="color:#1f9d55">${all.p}%</b><span>정반응률 (${all.o}/${all.n})</span></div>
+   <div class="kpi"><b style="color:#e5483b">${all.n-all.o-all.c}</b><span>오반응 수${all.c?` · 단서 ${all.c}`:''}</span></div>
+   <div class="kpi"><b style="color:#c98a00">${days.length}일</b><span>연습한 날</span></div></div>
+   <div style="margin-top:10px;font-size:15px;color:#6b5d42">첫 시도 정반응률 ${all.k?Math.round(all.f/all.k*100):0}% (${all.f}/${all.k}개 낱말)</div></div>`;
+  // 날짜별 그래프
+  const D=days.map(d=>{const c=calc(rows.filter(x=>x.d===d).flatMap(x=>x.items));return {d,p:c.p,n:c.n}});
+  const W=Math.max(330,Math.min(900,($('pgBody').clientWidth||900)-36)),H=260,L=46,Rr=24,T=24,B=50,cw=W-L-Rr,ch=H-T-B,X=i=>L+(D.length===1?cw/2:i*cw/(D.length-1)),Y=p=>T+ch*(1-p/100);
+  let sv=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;font-family:inherit">`;
+  [0,25,50,75,100].forEach(v=>{sv+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eadfbf" stroke-width="1.5"/><text x="${L-8}" y="${Y(v)+5}" font-size="14" text-anchor="end" fill="#8a7a5c">${v}%</text>`});
+  sv+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(80)}" y2="${Y(80)}" stroke="#3ccf7a" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${L+4}" y="${Y(80)-6}" font-size="13" text-anchor="start" fill="#1f9d55">목표 80%</text>`;
+  if(D.length>1)sv+=`<path d="M${X(0)},${Y(0)} ${D.map((o,i)=>`L${X(i)},${Y(o.p)}`).join(' ')} L${X(D.length-1)},${Y(0)}Z" fill="#ff8a3d" opacity=".12"/><polyline points="${D.map((o,i)=>`${X(i)},${Y(o.p)}`).join(' ')}" fill="none" stroke="#ff8a3d" stroke-width="3.5" stroke-linejoin="round"/>`;
+  const step=Math.ceil(D.length/(W<560?5:12));
+  D.forEach((o,i)=>{const col=o.p>=80?'#1f9d55':o.p>=50?'#c98a00':'#e5483b';sv+=`<circle cx="${X(i)}" cy="${Y(o.p)}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+    if(i%step===0||i===D.length-1)sv+=`<text x="${X(i)}" y="${Y(o.p)-12}" font-size="15" text-anchor="middle" fill="${col}" font-weight="bold">${o.p}%</text><text x="${X(i)}" y="${H-28}" font-size="14" text-anchor="middle" fill="#3b2f1e">${md(o.d)}</text><text x="${X(i)}" y="${H-10}" font-size="12" text-anchor="middle" fill="#8a7a5c">${o.n}번 시도</text>`});
+  sv+='</svg>';
+  h+=`<div class="pbox"><h3>날짜별 정반응률<small>점마다 그날 전체 정반응률</small></h3>${sv}</div>`;
+  // 수준·음소별
+  const grpBy=(f)=>{const m=new Map();rows.forEach(x=>{const k=f(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m].map(([k,v])=>{const c=calc(v.flatMap(x=>x.items));return {k,c,s:v.length}})};
+  const tb=(title,arr)=>`<div class="pbox"><h3>${title}</h3><table class="ptab"><tr><th>구분</th><th>회기</th><th>정반응</th><th style="width:40%">정반응률</th></tr>${arr.map(r=>`<tr><td>${esc(r.k)}</td><td>${r.s}</td><td>${r.c.o}/${r.c.n}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:${r.c.p}%;background:${r.c.p>=80?'#3ccf7a':r.c.p>=50?'#f2b632':'#ff6b5e'}"></i></div><b style="width:46px">${r.c.p}%</b></div></td></tr>`).join('')}</table></div>`;
+  if(!PG.lv&&lvs.length>1)h+=tb('수준별',grpBy(x=>x.lv).sort((a,b)=>['무의미','낱말','구','문장','이야기'].indexOf(a.k)-['무의미','낱말','구','문장','이야기'].indexOf(b.k)));
+  if(!PG.ph&&phs.length>1)h+=tb('음소별',grpBy(x=>x.ph));
+  // 회기별
+  h+=`<div class="pbox"><h3>회기별 기록<small>최근 회기가 앞에 와요</small></h3><div class="sess">${rows.slice().reverse().map(x=>{const c=calc(x.items);return `<div class="sc ${cls(c.p)}"><b>${c.p}%</b>${md(x.d)} · ${esc(x.lv)}<br>${esc(x.ph)}<br>O ${c.o} / X ${c.n-c.o-c.c}${c.c?` / △ ${c.c}`:''}</div>`}).join('')}</div></div>`;
+  $('pgBody').innerHTML=h;
+}
+$('tProg').onclick=openProg;$('toProg').onclick=openProg;$('progBack').onclick=goHome;
+$('pgKid').onchange=e=>{PG.kid=e.target.value;renderProg()};$('pgRange').onchange=e=>{PG.range=+e.target.value;renderProg()};$('pgLv').onchange=e=>{PG.lv=e.target.value;renderProg()};
+$('pgPh').onclick=e=>{const b=e.target.closest('[data-ph]');if(!b)return;PG.ph=b.dataset.ph;renderProg()};
 $('tSheet').onclick=openSheet;$('sheetRes').onclick=openSheet;$('sheetBack').onclick=goHome;
 $('clearDay').onclick=()=>{if(!clearArm){clearArm=true;$('clearDay').textContent='한 번 더 누르면 지워져요';return}
   LOG=LOG.filter(x=>!(x.d===day&&inKid(x)));delete META[mkey()];saveLog();clearArm=false;$('shMsg').textContent=`${kday(day)} 기록을 지웠어요.`;openSheet()};
@@ -1876,7 +1964,7 @@ const LVS=[{lv:'무의미',k:'x',c:'#efe3fb',d:'#8a6bc9',img:'r206',desc:'1~2음
 const lvGames=L=>({s:['book','train','order','predict'],x:['alien','monster'],p:['bridge','cake'],n:['rocket','post','smemory']})[L.k]||WGAMES;
 let curLv=1,PO=null;
 const imgT=(w,e)=>{const id=WIMG[w];return id?`<img src="img/words/${id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${esc(e||'⭐')}'))">`:(e||'⭐')};
-function view(v){$('home').style.display=v==='home'?'':'none';['menu','game','sheet','phon','posi'].forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0)}
+function view(v){$('home').style.display=v==='home'?'':'none';['menu','game','sheet','phon','posi','prog'].forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0)}
 function tabs(id,cb){$(id).innerHTML=LVS.map((L,i)=>`<button data-l="${i}" aria-pressed="${i===curLv}" class="${lvOK(i)?'':'lock'}" style="--c:${L.c}">${i+1}. ${L.lv}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(!lvOK(+b.dataset.l))return lockMsg();curLv=+b.dataset.l;cb()}}
 function renderHome(){$('lvCards').innerHTML=LVS.map((L,i)=>`<button class="lvb${lvOK(i)?'':' lock'}" data-l="${i}" style="--c:${L.c};--d:${L.d}"><small>${i+1}단계</small><img src="img/words/${L.img}.webp" alt=""><b>${L.lv}</b></button>`).join('')}
 $('lvCards').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(!lvOK(+b.dataset.l))return lockMsg();curLv=+b.dataset.l;openPhon()};
@@ -1996,13 +2084,13 @@ $('pk').onclick=e=>{if(e.target.id==='pk')$('pk').classList.remove('on')};
 
 /* ---------- 판 구분: full(전체, 비공개 주소) / free(공유판) ---------- */
 const EDITION='free';
-const isFree=()=>EDITION==='free';
+const isFree=()=>EDITION!=='full',FREE_LV=EDITION==='thanks'?'xwn':'xw';
 const FREE_G='j';
-const lvOK=i=>!isFree()||'xw'.includes(LVS[i].k),gOK=id=>!isFree()||id===FREE_G;
+const lvOK=i=>!isFree()||FREE_LV.includes(LVS[i].k),gOK=id=>!isFree()||id===FREE_G;
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
 const lockMsg=()=>toast('무료 공유판은 ㅈ·ㅉ·ㅊ 무의미·낱말만 할 수 있어요');
 function freeGuard(){if(!isFree())return;if(!lvOK(curLv))curLv=LVS.findIndex(L=>L.k==='w');if(R.g!==FREE_G)R={g:FREE_G,ph:['ㅈ','ㅉ','ㅊ'],pos:['어두','어중'],syl:'전체'}}
-function proUI(){const f=isFree();$('freeBar').hidden=!f;const ps=$('proSec');if(ps)ps.hidden=true;renderHome()}
+function proUI(){const f=isFree();$('freeBar').hidden=!f;if(EDITION==='thanks')$('freeBar').textContent='후기 감사판이에요 💚 ㅈ·ㅉ·ㅊ 무의미 낱말·낱말·문장 놀이를 해 볼 수 있어요';const ps=$('proSec');if(ps)ps.hidden=true;renderHome()}
 try{speechSynthesis.getVoices()}catch(e){}
 freeGuard();proUI();kidBtn();
 }

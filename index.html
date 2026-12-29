@@ -1232,7 +1232,7 @@ GR.forEach(G=>{const P=gpos(G),add=(t,p)=>{if(!ALL.x.some(x=>x.t===t&&x.g===G.id
     VV.forEach(v=>add(syl(c,v),'어두'));
     if(c==='ㅅ'||c==='ㅆ'){[XS1,XS2].forEach(V=>V.forEach(v1=>V.forEach(v2=>add(syl(c,v1)+syl(c,v2),'어두'))))}
     else XV.forEach(v1=>XV.forEach(v2=>add(syl(c,v1)+syl(c,v2),'어두')));
-    XV.forEach(v1=>VV.forEach(v2=>add(syl('ㅇ',v1)+syl(c,v2),'어중')))});
+    XV.filter(v=>v!=='ㅐ').forEach(v1=>VV.forEach(v2=>add(syl('ㅇ',v1)+syl(c,v2),'어중')))});
   G.jong.forEach(j=>XV.forEach(v=>{if(P.includes('어말종성'))add(syl('ㅇ',v)+syl('ㅇ',v,j),'어말종성');if(j==='ㄹ'&&P.includes('어중종성'))add(syl('ㅇ',v)+syl('ㅇ',v,'ㄹ')+syl('ㄹ',v),'어중종성')}))})}
 ALL.x=ALL.x.filter(x=>[...x.t].every(c=>AVS.has(c)));
 const full=id=>{const G=grp(id);return {g:id,ph:[...G.ph],pos:gpos(G)}};

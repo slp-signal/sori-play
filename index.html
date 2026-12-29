@@ -81,7 +81,7 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 /* 자극어 설정 */
 .stim{margin:20px auto 0;max-width:760px;background:#fffdf4;border:3px solid var(--line);border-radius:22px;padding:12px 16px}
 .stim h4{margin:0 0 6px;font:20px Jua,sans-serif;font-weight:400}
-.srow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 0;border-top:2px dashed #eee3c8}
+.srow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 0;border-top:2px dashed #eee3c8}.srow[hidden]{display:none}
 .srow:first-of-type{border-top:0}
 .srow>span{width:118px;font:17px Jua,sans-serif}
 .pickbtn{border:3px solid var(--line);border-radius:14px;background:#fff0bf;padding:2px 14px;font-size:17px;min-height:40px}
@@ -2072,9 +2072,25 @@ function openPosi(gid,ph){const G=grp(gid),k=LVS[curLv].k;
   const av=posAvail(G,ph).filter(p=>modeOK(p)&&items(k,{g:gid,ph,pos:[p],syl:'전체'}).length>=3);
   const prev=R.g===gid&&R.ph.join()===ph.join()?R.pos.filter(p=>av.includes(p)):[];
   const same=R.g===gid&&R.ph.join()===ph.join();PO={g:gid,ph,av,sel:new Set(prev),syl:S.syl||'전체',cnt:same&&R.cnt||'전체',pick:same&&R.pickK===k&&R.pick?[...R.pick]:[]};renderPosi();view('posi')}
+function xCombos(){const out=[];PO.av.forEach(p=>{if(p==='어두'){out.push(['어두1','어두','1','어두 초성 · 1음절']);out.push(['어두2','어두','2','어두 초성 · 2음절'])}else if(p==='어중')out.push(['어중','어중','전체','어중 초성 · 모음+자음']);else out.push([p,p,'전체',PN[p]])});return out.filter(c=>xItems(c[0]).length)}
+function xItems(id){if(id==='*')return items('x',{g:PO.g,ph:PO.ph,pos:PO.av,syl:'전체'});const c={'어두1':['어두','1'],'어두2':['어두','2'],'어중':['어중','전체']}[id]||[id,'전체'];return items('x',{g:PO.g,ph:PO.ph,pos:[c[0]],syl:c[1]})}
+function xTarget(){if(!PO.xs||!PO.xs.size)return null;const ids=[...PO.xs];const pos=[...new Set(ids.map(id=>({'어두1':'어두','어두2':'어두'})[id]||id))];
+  let pk=[...new Set(ids.flatMap(id=>xItems(id).map(x=>x.t)))];if(PO.pick.length){const f=pk.filter(t=>PO.pick.includes(t));if(f.length)pk=f}
+  const all=items('x',{g:PO.g,ph:PO.ph,pos,syl:'전체'}).length;return {g:PO.g,ph:PO.ph,pos,syl:'전체',cnt:PO.cnt,pick:pk.length<all?pk:[],pickK:'x'}}
 function renderPosi(){
   const G=grp(PO.g),L=LVS[curLv],nm=PO.ph.length?PO.ph.join('·'):'ㅇ';
   $('poCrumb').textContent=`${L.lv} 연습 / ${nm} / 위치`;$('poTitle').textContent=`${nm} 소리는 어디에 있나요?`;
+  if(L.k==='x'){PO.xs=PO.xs||new Set();const XC=xCombos();
+    $('poGrid').innerHTML=XC.map(([id,pos,syl,lab])=>{const A=xItems(id),ex=A[Math.floor(A.length/2)];const hit=ex?hitIdx(ex.t,{g:PO.g,ph:PO.ph,pos:[pos]}):new Set();
+      return `<button class="poc" data-x="${id}" aria-pressed="${PO.xs.has(id)}" style="--c:${PC[pos]}"><span class="row">${ex?`<span class="syl">${[...ex.t].map((c,i)=>`<i class="${hit.has(i)?'hit':''}">${esc(c)}</i>`).join('')}</span>`:''}</span><b>${lab}</b><span class="ex">${A.slice(0,4).map(x=>esc(x.t)).join(' · ')}</span><small>무의미 ${A.length}개</small></button>`}).join('')||'<p class="empty">이 소리로 연습할 자료가 없어요.</p>';
+    $('poSylW').hidden=true;
+    chips('stGoal',[5,8,10,15,20].map(v=>[v,v+'개']),v=>S.goal===+v,v=>{S.goal=+v;save()},renderPosi);
+    chips('stCnt',[['전체','상관없음'],['1','1번'],['2','2번 이상']],v=>PO.cnt===v,v=>PO.cnt=v,renderPosi);
+    chips('stOrd',[['rand','무작위'],['seq','순서대로']],v=>(S.order||'rand')===v,v=>{S.order=v;save()},renderPosi);
+    $('stPick').textContent=PO.pick.length?`고른 말 ${PO.pick.length}개 · 다시 고르기`:'직접 고르기 (안 고르면 전체)';
+    const T=xTarget(),n=T?items('x',T).length:0;
+    $('poCount').textContent=PO.xs.size?(n?`고른 묶음 ${PO.xs.size}개 · 무의미 ${n}개`:'조건에 맞는 말이 없어요.'):'연습할 묶음을 하나 이상 골라 주세요.';
+    $('poGo').disabled=!n;$('poMix').disabled=!xItems('*').length;return}
   $('poGrid').innerHTML=PO.av.map(p=>{const ex=exPick(items('w',{g:PO.g,ph:PO.ph,pos:[p],syl:'전체'})),hit=ex?hitIdx(ex.t,{g:PO.g,ph:PO.ph,pos:[p]}):new Set();
     return `<button class="poc" data-p="${p}" aria-pressed="${PO.sel.has(p)}" style="--c:${PC[p]}"><span class="row">${ex?`<span class="syl">${[...ex.t].map((c,i)=>`<i class="${hit.has(i)?'hit':''}">${esc(c)}</i>`).join('')}</span>${pic(ex)}`:''}</span><b>${PN[p]}</b><span class="ex">${ex?hlx(ex.t,hit):''}</span><small>${UNIT[L.k]} ${cellN([p],PO.syl)}개</small></button>`}).join('')||'<p class="empty">이 소리로 연습할 자료가 없어요.</p>';
   $('poSylW').hidden=!'wx'.includes(L.k);
@@ -2086,9 +2102,9 @@ function renderPosi(){
   const sel=PO.av.filter(p=>PO.sel.has(p)),n=sel.length?cellN(sel,PO.syl):0;
   $('poCount').textContent=sel.length?(n?`고른 위치 ${sel.length}곳 · ${UNIT[L.k]} ${n}개`:'조건에 맞는 말이 없어요. 음절 수를 바꿔 주세요.'):'위치를 하나 이상 골라 주세요.';
   $('poGo').disabled=!n;$('poMix').disabled=!cellN(PO.av,PO.syl)}
-$('poGrid').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;PO.sel.has(p)?PO.sel.delete(p):PO.sel.add(p);renderPosi()};
+$('poGrid').onclick=e=>{const bx=e.target.closest('[data-x]');if(bx){const id=bx.dataset.x;PO.xs.has(id)?PO.xs.delete(id):PO.xs.add(id);renderPosi();return}const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;PO.sel.has(p)?PO.sel.delete(p):PO.sel.add(p);renderPosi()};
 const poT=pos=>({g:PO.g,ph:PO.ph,pos,syl:PO.syl,cnt:PO.cnt,pick:PO.pick,pickK:LVS[curLv].k});
-$('poGo').onclick=()=>{if($('poGo').disabled)return;setTarget(poT(PO.av.filter(p=>PO.sel.has(p))));openMenu()};
+$('poGo').onclick=()=>{if($('poGo').disabled)return;if(LVS[curLv].k==='x'){setTarget(xTarget());openMenu();return}setTarget(poT(PO.av.filter(p=>PO.sel.has(p))));openMenu()};
 $('stPick').onclick=()=>{const sel=PO.av.filter(p=>PO.sel.has(p));const L=items(LVS[curLv].k,poR(sel.length?sel:PO.av));
   const XK=LVS[curLv].k==='x',RR=poR(sel.length?sel:PO.av);
   const btn=x=>`<button data-t="${esc(x.t)}" aria-pressed="${PO.pick.includes(x.t)}">${XK?'':pic(x)}${hl(x.t,RR)}</button>`;

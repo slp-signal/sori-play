@@ -988,7 +988,7 @@ footer::before{display:none}
     <h3>효과음</h3>
     <div class="seg" id="sSnd"></div>
     <h3>무의미 낱말 목소리</h3>
-    <p class="msg">녹음해 둔 선생님 목소리로 들려줘요.</p>
+    <p class="msg">녹음해 둔 선생님 목소리로 들려줘요. 여자 선생님3은 아직 ㅈ·ㅉ·ㅊ 어중 낱말(아자·아주…)만 있고, 나머지는 여자 선생님1 목소리로 나와요.</p>
     <div class="seg" id="sVox"></div>
     <h3>오류 유형 기록</h3>
     <p class="msg">켜면 놀이가 끝난 뒤 결과 화면에서, 틀린(X) 말에 대치·생략·왜곡·첨가를 적을 수 있어요. 기록지에도 같이 나와요.</p>
@@ -1263,9 +1263,10 @@ let ac=null;
 function tone(f,d,type){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.14,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const cheer=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle'),i*90));
 const boo=()=>tone(330,.18,'triangle');
-const VOX=[['f1','여자 선생님'],['f2','여자 선생님2'],['m1','남자 선생님']];
+const VOX=[['f1','여자 선생님1'],['f2','여자 선생님2'],['f3','여자 선생님3'],['m1','남자 선생님']];
+const VXF3=new Set(["아자", "아재", "아저", "아조", "아주", "아즈", "아지", "아짜", "아째", "아쩌", "아쪼", "아쭈", "아쯔", "아찌", "아차", "아채", "아처", "아초", "아추", "아츠", "아치", "어자", "어재", "어저", "어조", "어주", "어즈", "어지", "어짜", "어째", "어쩌", "어쪼", "어쭈", "어쯔", "어찌", "어차", "어채", "어처", "어초", "어추", "어츠", "어치", "오자", "오재", "오저", "오조", "오주", "오즈", "오지", "오짜", "오째", "오쩌", "오쪼", "오쭈", "오쯔", "오찌", "오차", "오채", "오처", "오초", "오추", "오츠", "오치", "우자", "우재", "우저", "우조", "우주", "우즈", "우지", "우짜", "우째", "우쩌", "우쪼", "우쭈", "우쯔", "우찌", "우차", "우채", "우처", "우초", "우추", "우츠", "우치", "으자", "으재", "으저", "으조", "으주", "으즈", "으지", "으짜", "으째", "으쩌", "으쪼", "으쭈", "으쯔", "으찌", "으차", "으채", "으처", "으초", "으추", "으츠", "으치", "이자", "이재", "이저", "이조", "이주", "이즈", "이지", "이짜", "이째", "이쩌", "이쪼", "이쭈", "이쯔", "이찌", "이차", "이채", "이처", "이초", "이추", "이츠", "이치"]);
 let vq=[];function stopVox(){vq.forEach(a=>{try{a.pause()}catch(e){}});vq=[]}
-function sayX(t){let v=(S.vox&&S.vox!=='tts')?S.vox:'f1';if(![...t].every(c=>AVS.has(c))){say(t);return}
+function sayX(t){let v=(S.vox&&S.vox!=='tts')?S.vox:'f1';if(v==='f3'&&!VXF3.has(t))v='f1';if(![...t].every(c=>AVS.has(c))){say(t);return}
   stopVox();try{speechSynthesis.cancel()}catch(e){}if(AVX.has(t)){const a=new Audio(`audio/x/${v}/${t}.mp3`);vq=[a];a.onerror=()=>{};a.play().catch(()=>{});return}
   const L=[...t].map(c=>{const a=new Audio(`audio/v/${v}/${c}.mp3`);a.preload='auto';return a});vq=L;
   L.forEach((a,i)=>{if(i<L.length-1)a.onended=()=>{if(vq===L)setTimeout(()=>{if(vq===L)L[i+1].play().catch(()=>{})},40)}});

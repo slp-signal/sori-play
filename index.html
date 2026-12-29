@@ -1271,7 +1271,10 @@ function sayX(t){let v=(S.vox&&S.vox!=='tts')?S.vox:'f1';if(v==='f3'&&!VXF3.has(
   const L=[...t].map(c=>{const a=new Audio(`audio/v/${v}/${c}.mp3`);a.preload='auto';return a});vq=L;
   L.forEach((a,i)=>{if(i<L.length-1)a.onended=()=>{if(vq===L)setTimeout(()=>{if(vq===L)L[i+1].play().catch(()=>{})},40)}});
   L[0].onerror=()=>{if(vq===L)say(t)};L[0].play().catch(()=>say(t))}
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.8;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ko'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const RECW={f3:new Set(["가지", "갈치", "감자", "강", "강아지", "경찰", "경찰차", "고추", "과자", "구급차", "국화꽃", "기차", "기침", "김치", "까치", "깜짝", "깜짝상자", "꽁치", "꽃가루", "꽃나무", "꽃다발", "꽃마차", "꽃무늬", "꽃밭", "꽃병", "꽃삽", "꽃신", "꽃잎", "꽃집", "날짜", "낮", "낮잠", "눈꽃", "늦잠", "단짝", "달빛", "닻", "덫", "도화지", "동화책", "돛", "돛단배", "돛배", "들꽃", "반짝이", "반쪽", "배추", "백화점", "버찌", "벚꽃", "별빛", "불꽃", "불빛", "빛", "빨랫줄", "빵집", "사자", "상추", "상추쌈", "소방차", "소시지", "소쩍새", "송아지", "숯", "숯불", "스펀지", "아저씨", "앞치마", "연꽃", "오른쪽", "오징어", "옷장", "왼쪽", "우체통", "윷", "윷놀이", "윷판", "의자", "자동차", "자전거", "잠", "잠옷", "장미", "장미꽃", "장화", "재킷", "잼", "전화", "전화기", "접시", "젓가락", "젖니", "젖병", "젖소", "조개", "조끼", "종", "좋다", "주사위", "주스", "주전자", "죽", "줄", "지갑", "지도", "지렁이", "지팡이", "지하철", "집게", "짜장면", "짝", "짝꿍", "짝짜꿍", "짝짝", "짬뽕", "짹짹", "쩝쩝", "쪽", "쪽배", "쪽지", "쪽파", "쫄면", "쭈꾸미", "쭉쭉", "찌개", "찍찍", "찐감자", "찐만두", "찐빵", "찧기", "차", "찰떡", "참깨", "찻잔", "창문", "찾기", "책", "청바지", "체리", "초", "초록색", "초콜릿", "촛불", "축구", "춤", "치마", "치즈", "치킨", "칠", "칠면조", "침대", "침팬지", "칫솔", "케첩", "티셔츠", "티켓", "팔짱", "팔찌", "펄쩍", "한낮", "훌쩍"])};
+const recV=t=>[(S.vox&&S.vox!=='tts')?S.vox:'f1','f1','f2','f3','m1'].find(v=>RECW[v]&&RECW[v].has(t));
+function say(t){const rv=recV(t);if(rv){stopVox();try{speechSynthesis.cancel()}catch(e){}const a=new Audio(`audio/w/${rv}/${t}.mp3`);vq=[a];a.onerror=()=>{if(vq[0]===a)ttsSay(t)};a.play().catch(()=>{if(vq[0]===a)ttsSay(t)});return}ttsSay(t)}
+function ttsSay(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.8;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ko'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 const wiggle=el=>{if(!el)return;el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')};
 
 let g=null,pend=null,timers=[];

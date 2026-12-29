@@ -646,6 +646,12 @@ footer::before{display:none}
 
 <style>
 
+
+#wsList.xmode{display:block}
+.xsec{margin:0 0 12px}.xsh{display:flex;align-items:center;gap:8px;margin:4px 0 6px;font-size:17px}.xsh small{color:#8a7a5c}
+.xsh .xall{margin-left:auto;font-size:14px;padding:3px 12px;border:2px solid var(--line);border-radius:99px;background:#fff7d6}
+.xrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
+.xrow .xrb{font-size:14px;padding:4px 10px;border:2px dashed var(--line);border-radius:12px;background:#fffdf4;min-width:46px}
 #prog{display:none;padding-bottom:40px}#prog.on{display:block}
 .pg{max-width:980px;margin:0 auto;padding:0 16px}
 .pgf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0 12px}
@@ -2084,9 +2090,17 @@ $('poGrid').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const 
 const poT=pos=>({g:PO.g,ph:PO.ph,pos,syl:PO.syl,cnt:PO.cnt,pick:PO.pick,pickK:LVS[curLv].k});
 $('poGo').onclick=()=>{if($('poGo').disabled)return;setTarget(poT(PO.av.filter(p=>PO.sel.has(p))));openMenu()};
 $('stPick').onclick=()=>{const sel=PO.av.filter(p=>PO.sel.has(p));const L=items(LVS[curLv].k,poR(sel.length?sel:PO.av));
-  const draw=()=>{$('wsMsg').textContent=`${PO.pick.length?PO.pick.length+'개 골랐어요.':'고르지 않으면 조건에 맞는 말이 모두 나와요.'} (전체 ${L.length}개)`;$('wsList').innerHTML=L.map(x=>`<button data-t="${esc(x.t)}" aria-pressed="${PO.pick.includes(x.t)}">${pic(x)}${hl(x.t,poR(sel.length?sel:PO.av))}</button>`).join('')};
+  const XK=LVS[curLv].k==='x',RR=poR(sel.length?sel:PO.av);
+  const btn=x=>`<button data-t="${esc(x.t)}" aria-pressed="${PO.pick.includes(x.t)}">${XK?'':pic(x)}${hl(x.t,RR)}</button>`;
+  const xgroups=()=>{const sec=[['1음절',L.filter(x=>[...x.t].length===1)],['2음절 (어두)',L.filter(x=>[...x.t].length===2&&x.nw==='어두')],['어중 (모음+자음)',L.filter(x=>x.nw==='어중')],['종성',L.filter(x=>x.nw&&x.nw.includes('종성'))]].filter(z=>z[1].length);
+    return sec.map(([nm,A],si)=>{const rows=new Map();A.forEach(x=>{const k=[...x.t].length===1?dec(x.t[0]).c:x.t[0];(rows.get(k)||rows.set(k,[]).get(k)).push(x)});
+      const allOn=A.every(x=>PO.pick.includes(x.t));
+      return `<div class="xsec"><div class="xsh"><b>${nm}</b> <small>${A.length}개</small><button class="xall" data-sec="${si}">${allOn?'이 묶음 빼기':'이 묶음 모두'}</button></div>${[...rows].map(([k,R2])=>`<div class="xrow"><button class="xrb" data-row="${esc(R2.map(x=>x.t).join(','))}">${esc(k)}…</button>${R2.map(btn).join('')}</div>`).join('')}</div>`}).join('')};
+  const SECS=()=>[L.filter(x=>[...x.t].length===1),L.filter(x=>[...x.t].length===2&&x.nw==='어두'),L.filter(x=>x.nw==='어중'),L.filter(x=>x.nw&&x.nw.includes('종성'))].filter(z=>z.length);
+  const toggleSet=T=>{const on=T.every(t=>PO.pick.includes(t));PO.pick=on?PO.pick.filter(t=>!T.includes(t)):[...new Set([...PO.pick,...T])]};
+  const draw=()=>{$('wsMsg').textContent=`${PO.pick.length?PO.pick.length+'개 골랐어요.':'고르지 않으면 조건에 맞는 말이 모두 나와요.'} (전체 ${L.length}개)${XK?' · 줄 앞 버튼을 누르면 그 줄을 한 번에 골라요.':''}`;$('wsList').classList.toggle('xmode',XK);$('wsList').innerHTML=XK?xgroups():L.map(btn).join('')};
   draw();$('wsel').classList.add('on');
-  $('wsList').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;PO.pick=PO.pick.includes(t)?PO.pick.filter(x=>x!==t):[...PO.pick,t];draw()};
+  $('wsList').onclick=e=>{const sa=e.target.closest('[data-sec]');if(sa){toggleSet(SECS()[+sa.dataset.sec].map(x=>x.t));draw();return}const rw=e.target.closest('[data-row]');if(rw){toggleSet(rw.dataset.row.split(','));draw();return}const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;PO.pick=PO.pick.includes(t)?PO.pick.filter(x=>x!==t):[...PO.pick,t];draw()};
   $('wsNone').onclick=()=>{PO.pick=[];draw()};$('wsAll').onclick=()=>{PO.pick=L.map(x=>x.t);draw()};
   $('wsOk').onclick=()=>{$('wsel').classList.remove('on');renderPosi()}};
 $('wsel').onclick=e=>{if(e.target.id==='wsel'){$('wsel').classList.remove('on');renderPosi()}};

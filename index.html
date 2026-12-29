@@ -21,6 +21,15 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .btn{border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:6px 18px;font-size:19px;box-shadow:0 4px 0 var(--line)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 목표 자모 표시 */
+.jmw{white-space:nowrap}
+b.jm{position:relative;display:inline-block;color:transparent!important;text-decoration:none!important;font-weight:inherit;font-style:normal}
+b.jm>i{position:absolute;left:0;top:0;width:100%;font-style:normal;pointer-events:none}
+b.jm>.jk{color:var(--ink);clip-path:polygon(var(--x) 0,100% 0,100% var(--f),0 var(--f),0 var(--y),var(--x) var(--y))}
+b.jm>.jr{color:var(--hit);clip-path:polygon(0 0,var(--x) 0,var(--x) var(--y),0 var(--y),0 var(--f),100% var(--f),100% 100%,0 100%)}
+.hwc .w b.jm>.jk,.hwr .w b.jm>.jk,.hwcut p b.jm>.jk{color:#222}
+.hwc .w b.jm>.jr,.hwr .w b.jm>.jr,.hwcut p b.jm>.jr{color:#e5483b}
 </style>
 </head>
 <body>
@@ -1203,14 +1212,15 @@ function sylls(a,i,j){
 // 사이시옷 낱말: 표준발음은 된소리가 원칙이라 어중종성 [ㄷ] 목표에서 뺌 (김수진, 2010)
 const SAI=['촛불','햇볕','햇빛','햇살','깃발','갯벌','바닷가','텃밭','깃털','콧수염','찻잔','뗏목','빨랫줄','젓가락','빗자루','나룻배','콧노래','혓바닥','숫자','뒷발','뒷모습','윗옷','아랫니','바닷물','시냇물','냇가','귓속말','촛대','못자리','햇볕'];
 function hitIdx(t,R){
-  const a=[...t],out=new Set(),G=grp(R.g);let i=0;
+  const a=[...t],out=new Set(),G=grp(R.g);out.kind=new Map();let i=0;
   while(i<a.length){if(!dec(a[i])){i++;continue}let j=i;while(j<a.length&&dec(a[j]))j++;
     const S2=sylls(a,i,j),ej=a.slice(i,j).join('');
     SAI.forEach(w=>{let p=ej.indexOf(w);while(p>=0){for(let x=p;x<p+w.length-1;x++)if(dec(a[i+x]).j==='ㅅ')S2[x].weak=true;p=ej.indexOf(w,p+1)}});
     for(let k=i;k<j;k++){const d=dec(a[k]),q=S2[k-i];
-      if(q.on===d.c){if(R.pos.includes('어두')&&k===i&&R.ph.includes(d.c))out.add(k);
-        if(R.pos.includes('어중')&&k>i&&R.ph.includes(d.c))out.add(k)}
-      if(q.c&&!q.weak&&G.jong.includes(q.c)){const last=k===j-1;if(last?R.pos.includes('어말종성'):R.pos.includes('어중종성'))out.add(k)}}
+      const mk=(z)=>{out.add(k);out.kind.set(k,(out.kind.get(k)||'')+z)};
+      if(q.on===d.c){if(R.pos.includes('어두')&&k===i&&R.ph.includes(d.c))mk('o');
+        if(R.pos.includes('어중')&&k>i&&R.ph.includes(d.c))mk('o')}
+      if(q.c&&!q.weak&&G.jong.includes(q.c)){const last=k===j-1;if(last?R.pos.includes('어말종성'):R.pos.includes('어중종성'))mk('f')}}
     i=j}
   return out;
 }
@@ -1262,7 +1272,17 @@ function items(k,r){r=r||R;
   if(r.pick&&r.pick.length&&r.pickK===k){const p=a.filter(x=>r.pick.includes(x.t));if(p.length)a=p}
   const m=new Map();a.forEach(x=>m.set(x.t,x));return [...m.values()];
 }
-const hl=(t,r)=>{const h=hitIdx(t,r||(g&&g.def.k==='s'?full(R.g):R));return [...t].map((ch,i)=>h.has(i)?`<b>${esc(ch)}</b>`:esc(ch)).join('')};
+/* 목표 자모만 빨갛게: 글자 위에 빨간 글자를 겹치고 초성/받침 자리만 잘라 보여 줌 */
+const VV='ㅏㅐㅑㅒㅓㅔㅕㅖㅣ',VH='ㅗㅛㅜㅠㅡ';
+const jmCls=(ch,k)=>{const o=ch.charCodeAt(0)-0xAC00;if(o<0||o>11171)return '';const v='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'[(o%588/28)|0],f=o%28>0,t=VV.includes(v)?'v':VH.includes(v)?'h':'c';
+  const on=k.includes('o'),fi=k.includes('f')&&f,og='ㅗㅛㅘㅙㅚ'.includes(v),ug='ㅜㅠㅝㅞㅟ'.includes(v);
+  const XV={'ㅏ':68,'ㅑ':68,'ㅐ':56,'ㅒ':56,'ㅔ':54,'ㅖ':54,'ㅓ':65,'ㅕ':65,'ㅣ':74,'ㅘ':66,'ㅝ':62,'ㅙ':58,'ㅞ':56,'ㅚ':74,'ㅟ':74,'ㅢ':74};
+  const X=on?(XV[v]||100):0,Y=on?(t==='v'?(f?52:100):og?(f?39:(t==='c'?49:53)):(f?39:49)):0,F=fi?(ug?57:52):100;
+  return `--x:${X}%;--y:${Y}%;--f:${F}%`};
+const jmH=(ch,k)=>{const st=jmCls(ch,k),c=esc(ch);return st?`<b class="jm" style="${st}">${c}<i class="jk">${c}</i><i class="jr">${c}</i></b>`:`<b>${c}</b>`};
+const jmJoin=(t,h)=>{const P=[...t].map((ch,i)=>h.has(i)?jmH(ch,h.kind.get(i)||'o'):esc(ch));let out='',w='',hit=false;
+  [...t].forEach((ch,i)=>{if(ch===' '){out+=hit?`<span class="jmw">${w}</span>`:w;out+=' ';w='';hit=false}else{w+=P[i];if(h.has(i))hit=true}});return out+(hit?`<span class="jmw">${w}</span>`:w)};
+const hl=(t,r)=>jmJoin(t,hitIdx(t,r||(g&&g.def.k==='s'?full(R.g):R)));
 
 
 let ac=null;
@@ -1689,7 +1709,7 @@ function hwR(x){const lab=(x.ph||'')+' '+(x.pos||'');const J=[...lab].filter(c=>
   const G=GR.find(G=>G.ph.some(c=>J.includes(c)))||GR.find(G=>G.jong.some(c=>J.includes(c)))||GR.find(G=>G.name===x.ph)||GR[0];
   let pos=[];if(/어두/.test(lab))pos.push('어두');if(/어중(?! 종성)/.test(lab))pos.push('어중');if(/어중 종성/.test(lab))pos.push('어중종성');if(/어말/.test(lab))pos.push('어말종성');
   if(!pos.length)pos=gpos(G);const ph=J.filter(c=>G.ph.includes(c));return {g:G.id,ph:ph.length?ph:[...G.ph],pos}}
-function hwHL(t,R){let h;try{h=hitIdx(t,R)}catch(e){h=new Set()}return [...t].map((ch,i)=>h.has(i)?`<b>${esc(ch)}</b>`:esc(ch)).join('')}
+function hwHL(t,R){let h;try{h=hitIdx(t,R)}catch(e){h=new Set();h.kind=new Map()}return jmJoin(t,h)}
 function hwPic(it){const id=picId(it.t);return id?`<img src="img/words/${id}.webp" alt="">`:esc(it.e||'')}
 function hwPaper(SS){const ko=kf&&kf!=='all'?KIDS.find(k=>k.id===kf):null,m=META[mkey()]||{};
   const name=m.name||(ko?ko.name:(kf&&kf!=='all'&&SS[0]?SS[0].kn:''));
@@ -2187,14 +2207,14 @@ $('pk').onclick=e=>{if(e.target.id==='pk')$('pk').classList.remove('on')};
 
 /* ---------- 판 구분: full(전체, 비공개 주소) / free(공유판) ---------- */
 const EDITION='free';
-const isFree=()=>EDITION==='free'||EDITION==='thanks',FREE_LV=EDITION==='thanks'?'xwn':'xw';
+const isFree=()=>EDITION==='free'||EDITION==='thanks',FREE_LV=EDITION==='thanks'?'xwpn':'xw';
 const FREE_G='j';
 const OWN=window.__OWNP?Object.keys(window.__OWNP):null;
 const lvOK=i=>!isFree()||FREE_LV.includes(LVS[i].k),gOK=id=>OWN?OWN.includes(id):(!isFree()||id===FREE_G);
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
-const lockMsg=()=>toast(OWN?'구매하신 음소 묶음이 아니에요':EDITION==='thanks'?'감사판은 ㅈ·ㅉ·ㅊ 무의미·낱말·문장만 할 수 있어요':'무료 공유판은 ㅈ·ㅉ·ㅊ 무의미·낱말만 할 수 있어요');
+const lockMsg=()=>toast(OWN?'구매하신 음소 묶음이 아니에요':EDITION==='thanks'?'감사판은 ㅈ·ㅉ·ㅊ 무의미·낱말·구·문장만 할 수 있어요':'무료 공유판은 ㅈ·ㅉ·ㅊ 무의미·낱말만 할 수 있어요');
 function freeGuard(){if(OWN&&!OWN.includes(R.g)){const G0=grp(OWN[0]);R={g:G0.id,ph:[...G0.ph],pos:gpos(G0).filter(p=>posOK(G0.id,p)),syl:'전체'}}if(OWNP&&R.pos){R.pos=R.pos.filter(p=>posOK(R.g,p));if(!R.pos.length)R.pos=gpos(grp(R.g)).filter(p=>posOK(R.g,p))}if(!isFree())return;if(!lvOK(curLv))curLv=LVS.findIndex(L=>L.k==='w');if(R.g!==FREE_G)R={g:FREE_G,ph:['ㅈ','ㅉ','ㅊ'],pos:['어두','어중'],syl:'전체'}}
-function proUI(){const f=isFree();$('freeBar').hidden=!f;if(EDITION==='thanks')$('freeBar').textContent='후기 감사판이에요 💚 ㅈ·ㅉ·ㅊ 무의미 낱말·낱말·문장 놀이를 해 볼 수 있어요';const ps=$('proSec');if(ps)ps.hidden=true;renderHome()}
+function proUI(){const f=isFree();$('freeBar').hidden=!f;if(EDITION==='thanks')$('freeBar').textContent='후기 감사판이에요 💚 ㅈ·ㅉ·ㅊ 무의미 낱말·낱말·구·문장 놀이를 해 볼 수 있어요';const ps=$('proSec');if(ps)ps.hidden=true;renderHome()}
 try{speechSynthesis.getVoices()}catch(e){}
 
 if(window.__LIC){const L=window.__LIC;$('licSec').hidden=false;const inf=()=>{$('licInfo').textContent=`코드 ${L.code} · 이 코드로 기기 ${L.used}/${L.max}대 사용 중. 기기를 바꾸려면 쓰던 기기에서 등록을 해제한 뒤, 새 기기에서 코드를 넣어 주세요.`};inf();

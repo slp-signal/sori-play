@@ -22,9 +22,13 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+
+/* 연습 글자: 나눔바른펜 */
+@font-face{font-family:'NanumBarunpen';font-weight:100 900;font-display:swap;src:url(fonts/nbpB.woff2) format('woff2'),url(https://slp-signal.github.io/sori-play/fonts/nbpB.woff2) format('woff2')}
+.word,p.pt,.ptx,.hwc .w,.hwr .w,.hwcut p{font-family:'NanumBarunpen',Jua,sans-serif!important}
 /* 목표 자모 표시 */
 .jmw{white-space:nowrap}
-b.jm{position:relative;display:inline-block;color:transparent!important;text-decoration:none!important;font-weight:inherit;font-style:normal}
+b.jm{position:relative;display:inline-block;line-height:1.5;color:transparent!important;text-decoration:none!important;font-weight:inherit;font-style:normal}
 b.jm>i{position:absolute;left:0;top:0;width:100%;font-style:normal;pointer-events:none}
 b.jm>.jk{color:var(--ink);clip-path:polygon(var(--x) 0,100% 0,100% var(--f),0 var(--f),0 var(--y),var(--x) var(--y))}
 b.jm>.jr{color:var(--hit);clip-path:polygon(0 0,var(--x) 0,var(--x) var(--y),0 var(--y),0 var(--f),100% var(--f),100% 100%,0 100%)}
@@ -1276,8 +1280,8 @@ function items(k,r){r=r||R;
 const VV='ㅏㅐㅑㅒㅓㅔㅕㅖㅣ',VH='ㅗㅛㅜㅠㅡ';
 const jmCls=(ch,k)=>{const o=ch.charCodeAt(0)-0xAC00;if(o<0||o>11171)return '';const v='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'[(o%588/28)|0],f=o%28>0,t=VV.includes(v)?'v':VH.includes(v)?'h':'c';
   const on=k.includes('o'),fi=k.includes('f')&&f,og='ㅗㅛㅘㅙㅚ'.includes(v),ug='ㅜㅠㅝㅞㅟ'.includes(v);
-  const XV={'ㅏ':68,'ㅑ':68,'ㅐ':56,'ㅒ':56,'ㅔ':54,'ㅖ':54,'ㅓ':65,'ㅕ':65,'ㅣ':74,'ㅘ':66,'ㅝ':62,'ㅙ':58,'ㅞ':56,'ㅚ':74,'ㅟ':74,'ㅢ':74};
-  const X=on?(XV[v]||100):0,Y=on?(t==='v'?(f?52:100):og?(f?39:(t==='c'?49:53)):(f?39:49)):0,F=fi?(ug?57:52):100;
+  const XV={'ㅏ':64,'ㅑ':64,'ㅐ':55,'ㅒ':55,'ㅔ':54,'ㅖ':54,'ㅓ':63,'ㅕ':63,'ㅣ':72,'ㅘ':65,'ㅝ':62,'ㅙ':57,'ㅞ':55,'ㅚ':72,'ㅟ':74,'ㅢ':74};
+  const X=on?(XV[v]||100):0,Y=on?(t==='v'?(f?57:100):og?(f?47:55):(f?45:50)):0,F=fi?(t==='v'?58:ug?58:59):100;
   return `--x:${X}%;--y:${Y}%;--f:${F}%`};
 const jmH=(ch,k)=>{const st=jmCls(ch,k),c=esc(ch);return st?`<b class="jm" style="${st}">${c}<i class="jk">${c}</i><i class="jr">${c}</i></b>`:`<b>${c}</b>`};
 const jmJoin=(t,h)=>{const P=[...t].map((ch,i)=>h.has(i)?jmH(ch,h.kind.get(i)||'o'):esc(ch));let out='',w='',hit=false;
@@ -2127,7 +2131,7 @@ const poT=pos=>({g:PO.g,ph:PO.ph,pos,syl:PO.syl,cnt:PO.cnt,pick:PO.pick,pickK:LV
 $('poGo').onclick=()=>{if($('poGo').disabled)return;if(LVS[curLv].k==='x'){setTarget(xTarget());openMenu();return}setTarget(poT(PO.av.filter(p=>PO.sel.has(p))));openMenu()};
 $('stPick').onclick=()=>{const sel=PO.av.filter(p=>PO.sel.has(p));const L=items(LVS[curLv].k,poR(sel.length?sel:PO.av));
   const XK=LVS[curLv].k==='x',RR=poR(sel.length?sel:PO.av);
-  const btn=x=>`<button data-t="${esc(x.t)}" aria-pressed="${PO.pick.includes(x.t)}">${XK?'':pic(x)}${hl(x.t,RR)}</button>`;
+  const btn=x=>`<button data-t="${esc(x.t)}" aria-pressed="${PO.pick.includes(x.t)}">${XK?'':pic(x)}<span class="ptx">${hl(x.t,RR)}</span></button>`;
   const xgroups=()=>{const sec=[['1음절',L.filter(x=>[...x.t].length===1)],['2음절 (어두)',L.filter(x=>[...x.t].length===2&&x.nw==='어두')],['어중 (모음+자음)',L.filter(x=>x.nw==='어중')],['종성',L.filter(x=>x.nw&&x.nw.includes('종성'))]].filter(z=>z[1].length);
     return sec.map(([nm,A],si)=>{const rows=new Map();A.forEach(x=>{const k=[...x.t].length===1?dec(x.t[0]).c:x.t[0];(rows.get(k)||rows.set(k,[]).get(k)).push(x)});
       const allOn=A.every(x=>PO.pick.includes(x.t));

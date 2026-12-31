@@ -85,7 +85,8 @@ b.jm>.jr{color:var(--hit);clip-path:polygon(0 0,var(--x) 0,var(--x) var(--y),0 v
 .bgban.go{animation:bban 1.4s}
 @keyframes bban{20%{transform:translate(-50%,-50%) scale(1.2)}35%,80%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(0)}}
 .ptq{font-size:26px;margin:6px}.pte{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
-.ptegg{border:4px solid var(--line);border-radius:22px;background:#fff;padding:14px 20px;display:flex;flex-direction:column;align-items:center;box-shadow:0 5px 0 var(--line)}.ptegg span{font-size:64px}.ptegg b{font-family:Jua,system-ui;font-weight:400;font-size:20px}
+.ptegg{border:4px solid var(--line);border-radius:22px;background:#fff;padding:14px 20px;display:flex;flex-direction:column;align-items:center;box-shadow:0 5px 0 var(--line)}.ptegg span{font-size:64px;height:76px;display:flex;align-items:center}.ptegg span img{width:76px;height:76px;object-fit:contain}.pte{max-width:640px}.ptegg b{all:unset;font-family:Jua,system-ui;font-size:19px;color:#3b2f1e;margin-top:4px}.ptegg{min-width:120px}
+.ptpet img{width:190px;height:190px;object-fit:contain;transform:scale(var(--s));transform-origin:50% 100%;transition:transform .6s;display:block}.ptcrown{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:46px;font-style:normal}.ptegg b{font-family:Jua,system-ui;font-weight:400;font-size:20px}
 .ptroom{position:relative;width:min(520px,100%);height:280px;background:linear-gradient(#fff6d8 62%,#e8d2a8 62%);border:4px solid var(--line);border-radius:26px;overflow:hidden}
 .ptpet{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);font-size:120px;line-height:1;animation:pbob 2.2s ease-in-out infinite}
 .ptpet.eat{animation:peat .5s}.ptpet.grow{animation:pgrow 1.3s}
@@ -2207,24 +2208,26 @@ function bingo(sc){
   g.extra=()=>`<div class="stat">빙고<b>${lines}줄</b></div>`;
 }
 /* ---------- 새 놀이: 내 펫 키우기 ---------- */
-const PETS={chick:{n:'병아리',s:['🥚','🐣','🐥','🐓']},dino:{n:'공룡',s:['🥚','🦎','🦕','🦖']},dragon:{n:'용',s:['🥚','🦎','🐉','🐲']}};
+const PETS={chick:{n:'병아리',s:['🥚','🐣','🐥','🐓']},dino:{n:'공룡',s:['🥚','🦎','🦕','🦖']},dragon:{n:'용',s:['🥚','🦎','🐉','🐲']},puppy:{n:'강아지',img:'words/j28'},kitty:{n:'고양이',img:'words/r262'},hamster:{n:'햄스터',img:'ui/pet_hamster'},guinea:{n:'기니피그',img:'ui/pet_guinea'},lion:{n:'사자',img:'words/j23'},tiger:{n:'호랑이',img:'words/r261'}};
+const PSZ=[.5,.7,.88,1.05],PSN=['아기','꼬마','어린이','어른'];
+const petFace=(P,l)=>P.img?`<img src="img/${P.img}.webp" alt="" style="--s:${PSZ[l]}" onerror="this.outerHTML='🐹'">${l===3?'<i class="ptcrown">👑</i>':''}`:P.s[l];
 const PLV=[0,5,25,60],PFOOD=['🍎','🍓','🍪','🌽','🍉','🥕','🍙','🍇'];
 const petLoad=()=>{try{return JSON.parse(localStorage.getItem('sori-pet-v1')||'{}')}catch(e){return {}}};
 const petSave=o=>{try{localStorage.setItem('sori-pet-v1',JSON.stringify(o))}catch(e){}};
 function pet(sc){
   const key=KID||'_';let all=petLoad(),me=all[key];
-  const choose=()=>{sc.innerHTML=`<div class="pt"><p class="jua ptq">어떤 알을 키울까요?</p><div class="pte">${Object.entries(PETS).map(([k,p])=>`<button class="ptegg" data-k="${k}"><span>🥚</span><b>${p.n} 알</b></button>`).join('')}</div><p class="note">알은 아이마다 따로 자라요. 말할 때마다 먹이가 쌓여요.</p></div>`;
+  const choose=()=>{sc.innerHTML=`<div class="pt"><p class="jua ptq">어떤 친구를 키울까요?</p><div class="pte">${Object.entries(PETS).map(([k,p])=>`<button class="ptegg" data-k="${k}"><span>${p.img?`<img src="img/${p.img}.webp" alt="" onerror="this.outerHTML='🐹'">`:'🥚'}</span><b>${p.img?p.n:p.n+' 알'}</b></button>`).join('')}</div><p class="note">펫은 아이마다 따로 자라요. 말할 때마다 먹이가 쌓여요.</p></div>`;
     sc.querySelector('.pte').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;me=all[key]={k:b.dataset.k,xp:0};petSave(all);tone(880,.2,'triangle');room()}};
   const lv=x=>PLV.filter(t=>x>=t).length-1;
-  const room=()=>{const P=PETS[me.k];sc.innerHTML=`<div class="pt"><div class="ptroom"><div class="ptpet" id="ptP">${P.s[lv(me.xp)]}</div><div class="ptbowl">🥣</div><div class="ptfx" id="ptX"></div></div>
+  const room=()=>{const P=PETS[me.k];sc.innerHTML=`<div class="pt"><div class="ptroom"><div class="ptpet" id="ptP">${petFace(P,lv(me.xp))}</div><div class="ptbowl">🥣</div><div class="ptfx" id="ptX"></div></div>
      <div class="ptbar"><i id="ptBar"></i></div><p class="ptinfo" id="ptI"></p><button class="btn ptfeed" id="ptF">🍎 먹이 주기</button></div>`;upd()};
-  const upd=()=>{const l=lv(me.xp),nx=PLV[l+1],P=PETS[me.k];$('ptP').textContent=P.s[l];
+  const upd=()=>{const l=lv(me.xp),nx=PLV[l+1],P=PETS[me.k];$('ptP').innerHTML=petFace(P,l);
     $('ptBar').style.width=nx?Math.round((me.xp-PLV[l])/(nx-PLV[l])*100)+'%':'100%';
-    $('ptI').innerHTML=`${P.n} · 지금까지 먹은 먹이 <b>${me.xp}</b>개${nx?` · 다음 모습까지 <b>${nx-me.xp}</b>개`:' · 다 자랐어요! 🎉'}`};
+    $('ptI').innerHTML=`${P.n}${P.img?` (${PSN[l]})`:''} · 지금까지 먹은 먹이 <b>${me.xp}</b>개${nx?` · 다음 모습까지 <b>${nx-me.xp}</b>개`:' · 다 자랐어요! 🎉'}`};
   sc.onclick=e=>{if(!e.target.closest('#ptF')||pend)return;const it=next();
     judge(it,()=>{const before=lv(me.xp);me.xp++;all=petLoad();all[key]=me;petSave(all);const f=document.createElement('i');f.className='ptfood';f.textContent=pick(PFOOD);$('ptX').appendChild(f);later(()=>f.remove(),900);
       const P=$('ptP');P.classList.remove('eat');void P.offsetWidth;P.classList.add('eat');upd();
-      if(lv(me.xp)>before){P.classList.add('grow');later(()=>P.classList.remove('grow'),1400);hint(lv(me.xp)===1?'알이 깼어요! 🎉':'쑥 자랐어요! 🎉');[523,784,1046,1318].forEach((q,k)=>later(()=>tone(q,.2,'triangle'),k*120))}},()=>{})};
+      if(lv(me.xp)>before){P.classList.add('grow');later(()=>P.classList.remove('grow'),1400);hint(lv(me.xp)===1&&!PETS[me.k].img?'알이 깼어요! 🎉':'쑥 자랐어요! 🎉');[523,784,1046,1318].forEach((q,k)=>later(()=>tone(q,.2,'triangle'),k*120))}},()=>{})};
   g.extra=()=>me?`<div class="stat">${PETS[me.k].n} 먹이<b>${me.xp}개</b></div>`:'';
   me&&PETS[me.k]?room():choose();
 }
@@ -2247,9 +2250,9 @@ Object.assign(GM,{
  cake:{name:'케이크 쌓기',desc:'말할 때마다 케이크가 한 층씩 올라가요',art:'🎂',ui:'cake',c:'#ffe3ec',bag:'올린 조각',hint:'하나 올리기를 눌러요!',start:cake,isNew:1,endDelay:2000},
  rocket:{name:'로켓 발사',desc:'문장을 말하면 연료가 차고, 다 차면 발사!',art:'🚀',pic:'로켓',c:'#dfe9f7',bag:'넣은 연료',hint:'연료 넣기를 눌러요!',start:rocket,isNew:1,endDelay:4300},
  selfck:{name:'신호등 스스로 판정',desc:'녹음해 듣고 내 소리를 스스로 판단해요',art:'🚦',pic:'신호등',c:'#e1f2dc',bag:'판정한 말',hint:'녹음 버튼을 누르고 말해요!',start:selfck,isNew:1},
- minpair:{name:'말한 대로 골라요',desc:'선생님이 들린 그림을 골라요',art:'👂',pic:'거울',c:'#fde2df',bag:'전달한 말',hint:'그림을 보고 말해요!',start:minpair,isNew:1},
+ minpair:{name:'알아맞혀요, 선생님!',desc:'선생님이 들린 그림을 골라요',art:'👂',pic:'거울',c:'#fde2df',bag:'전달한 말',hint:'그림을 보고 말해요!',start:minpair,isNew:1},
  riddle:{name:'스무고개 탐정',desc:'물어보며 비밀 그림을 찾아요',art:'🕵️',pic:'돋보기',c:'#fff0bf',bag:'물어본 말',hint:'그림을 눌러 물어봐요!',start:riddle,isNew:1,endDelay:1700},
- dice:{name:'말판 주사위',desc:'주사위를 굴려 선생님과 겨뤄요',art:'🎲',pic:'주사위',c:'#cfe9fb',bag:'말한 칸',hint:'주사위를 굴려요!',start:dice,isNew:1},
+ dice:{name:'데굴데굴 주사위',desc:'주사위를 굴려 선생님과 겨뤄요',art:'🎲',pic:'주사위',c:'#cfe9fb',bag:'말한 칸',hint:'주사위를 굴려요!',start:dice,isNew:1},
  bingo:{name:'소리 빙고',desc:'말한 칸에 도장을 찍어 빙고!',art:'⭐',pic:'별',c:'#ffe3c9',bag:'찍은 도장',hint:'칸을 골라 말해요!',start:bingo,isNew:1,endDelay:1600},
  pet:{name:'내 펫 키우기',desc:'말할 때마다 먹이를 주고 펫이 자라요',art:'🐣',pic:'병아리',c:'#fbe0ee',bag:'준 먹이',hint:'먹이 주기를 눌러요!',start:pet,isNew:1,endDelay:1500},
  post:{name:'소리 우체부',desc:'문장을 말하고 집집마다 편지를 배달해요',art:'✉️',pic:'우체통',c:'#ffe3c9',bag:'배달한 편지',hint:'반짝이는 집을 눌러요!',start:post,isNew:1}});
